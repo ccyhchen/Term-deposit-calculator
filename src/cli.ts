@@ -1,0 +1,93 @@
+import { createInterface, type Interface } from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
+import { calculateTermDeposit } from "./calculator.js";
+import {
+  formatCurrency,
+  parseDepositAmount,
+  parseFrequency,
+  parseInterestRatePercent,
+  parseTermMonths,
+} from "./parser.js";
+import {
+  MaxRetriesExceededError,
+  VALID_FREQUENCIES,
+  ValidationError,
+} from "./types.js";
+
+const MAX_RETRIES = 3;
+
+async function promptUntilValid<T>(
+  rl: Interface,
+  question: string,
+  parser: (raw: string) => T,
+  maxRetries = MAX_RETRIES,
+): Promise<T> {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const answer = await rl.question(question);
+    try {
+      return parser(answer);
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        if (attempt === maxRetries) {
+          throw new MaxRetriesExceededError(
+            `${err.message} Maximum retries (${maxRetries}) exceeded.`,
+          );
+        }
+        console.log(`  Error: ${err.message}`);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw new Error("Unreachable");
+}
+
+export async function runCli(): Promise<void> {
+  const rl = createInterface({ input, output });
+
+  try {
+    console.log("Term Deposit Calculator");
+    console.log("=======================");
+
+    const principal = await promptUntilValid(
+      rl,
+      "Enter start deposit amount (e.g. 10,000): $",
+      parseDepositAmount,
+    );
+    const annualRatePercent = await promptUntilValid(
+      rl,
+      "Enter interest rate p.a. (e.g. 1.10 for 1.10%): ",
+      parseInterestRatePercent,
+    );
+    const termMonths = await promptUntilValid(
+      rl,
+      "Enter investment term in months (e.g. 3): ",
+      parseTermMonths,
+    );
+    const frequency = await promptUntilValid(
+      rl,
+      `Interest paid (${VALID_FREQUENCIES.join(" / ")}): `,
+      parseFrequency,
+    );
+
+    const finalBalance = calculateTermDeposit({
+      principal,
+      annualRatePercent,
+      termMonths,
+      frequency,
+    });
+
+    console.log(`\nFinal balance: ${formatCurrency(finalBalance)}`);
+  } catch (err) {
+    console.error("Error:", err instanceof Error ? err.message : err);
+  } finally {
+    rl.close();
+  }
+}
+
+try {
+  await runCli();
+} catch (err) {
+  console.error("Error:", err instanceof Error ? err.message : err);
+}
