@@ -14,13 +14,13 @@ import {
   ValidationError,
 } from "./types.js";
 
-const MAX_RETRIES = 3;
+const MAX_ATTEMPTS = 3;
 
 async function promptUntilValid<T>(
   rl: Interface,
   question: string,
   parser: (raw: string) => T,
-  maxRetries = MAX_RETRIES,
+  maxRetries = MAX_ATTEMPTS,
 ): Promise<T> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     const answer = await rl.question(question);
@@ -85,6 +85,7 @@ export async function runCli(rl: Interface): Promise<void> {
 }
 
 const entryName = process.argv[1]?.split(/[/\\]/).pop();
+
 if (entryName === "cli.ts" || entryName === "cli.js") {
   const rl = createInterface({ input, output });
   runCli(rl).catch((err: unknown) => {
