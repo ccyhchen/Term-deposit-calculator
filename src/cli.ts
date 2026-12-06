@@ -43,9 +43,7 @@ async function promptUntilValid<T>(
   throw new Error("Unreachable");
 }
 
-export async function runCli(): Promise<void> {
-  const rl = createInterface({ input, output });
-
+export async function runCli(rl: Interface): Promise<void> {
   try {
     console.log("Term Deposit Calculator");
     console.log("=======================");
@@ -86,8 +84,10 @@ export async function runCli(): Promise<void> {
   }
 }
 
-try {
-  await runCli();
-} catch (err) {
-  console.error("Error:", err instanceof Error ? err.message : err);
+const entryName = process.argv[1]?.split(/[/\\]/).pop();
+if (entryName === "cli.ts" || entryName === "cli.js") {
+  const rl = createInterface({ input, output });
+  runCli(rl).catch((err: unknown) => {
+    console.error("Error:", err instanceof Error ? err.message : err);
+  });
 }
