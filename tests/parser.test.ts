@@ -17,7 +17,14 @@ describe("input parsers", () => {
     });
 
     it("rejects non-numeric, partially numeric, zero, and negative inputs", () => {
-      const invalidDepositAmounts = ["", "abc", "10,000abc", "-500", "0"];
+      const invalidDepositAmounts = [
+        "",
+        "abc",
+        "10,000abc",
+        "-500",
+        "0",
+        "Infinity",
+      ];
       for (const invalid of invalidDepositAmounts) {
         expect(() => parseDepositAmount(invalid)).toThrow(
           new ValidationError(
@@ -36,7 +43,7 @@ describe("input parsers", () => {
     });
 
     it("rejects invalid or negative rates", () => {
-      for (const invalidRate of ["", "abc", "-1.5", "1.1%extra"]) {
+      for (const invalidRate of ["", "abc", "-1.5", "1.1%extra", "Infinity"]) {
         expect(() => parseInterestRatePercent(invalidRate)).toThrow(
           new ValidationError(
             "Please enter a valid non-negative interest rate (e.g. 1.10 or 1.10%).",
@@ -53,7 +60,7 @@ describe("input parsers", () => {
     });
 
     it("rejects zero, negative, and non-numeric terms", () => {
-      for (const bad of ["", "0", "-3", "3 years"]) {
+      for (const bad of ["", "0", "-3", "3 years", "Infinity"]) {
         expect(() => parseTermMonths(bad)).toThrow(
           new ValidationError(
             "Please enter a valid positive investment term in months (e.g. 3 or 1.5).",
@@ -74,7 +81,7 @@ describe("input parsers", () => {
     });
 
     it("rejects unsupported frequencies", () => {
-      for (const bad of ["", "yearly", "weekly", "maturty"]) {
+      for (const bad of ["", "yearly", "weekly", "maturty", "wrong answer"]) {
         expect(() => parseFrequency(bad)).toThrow(
           new ValidationError(
             `Please enter one of: monthly, quarterly, annually, at maturity.`,

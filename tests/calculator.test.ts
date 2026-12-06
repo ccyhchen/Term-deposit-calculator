@@ -68,74 +68,8 @@ describe("calculator", () => {
         expect(result).toBe(10777.16);
       });
     });
-
-    describe("validation", () => {
-      it("throws ValidationError for invalid frequency at runtime", () => {
-        expect(() =>
-          calculateTermDeposit({
-            principal: 10000,
-            annualRatePercent: 1.1,
-            termMonths: 36,
-            frequency: "yearly" as InterestFrequency,
-          }),
-        ).toThrow(
-          new ValidationError(
-            `Invalid interest frequency "yearly". Expected one of: monthly, quarterly, annually, at maturity.`,
-          ),
-        );
-      });
-
-      it("throws ValidationError for zero or negative principal", () => {
-        const invalidPrincipals = [0, -5000];
-        for (const principal of invalidPrincipals) {
-          expect(() =>
-            calculateTermDeposit({
-              principal,
-              annualRatePercent: 1.1,
-              termMonths: 36,
-              frequency: InterestFrequency.Monthly,
-            }),
-          ).toThrow(
-            new ValidationError(
-              "Start deposit amount must be a positive number.",
-            ),
-          );
-        }
-      });
-
-      it("throws ValidationError for negative interest rate", () => {
-        expect(() =>
-          calculateTermDeposit({
-            principal: 10000,
-            annualRatePercent: -1,
-            termMonths: 36,
-            frequency: InterestFrequency.Monthly,
-          }),
-        ).toThrow(
-          new ValidationError("Interest rate must be a non-negative number."),
-        );
-      });
-
-      it("throws ValidationError for zero, negative, or NaN term", () => {
-        const invalidTermMonths = [0, -2, Number.NaN, Number.POSITIVE_INFINITY];
-
-        for (const termMonths of invalidTermMonths) {
-          expect(() =>
-            calculateTermDeposit({
-              principal: 10000,
-              annualRatePercent: 1.1,
-              termMonths,
-              frequency: InterestFrequency.Monthly,
-            }),
-          ).toThrow(
-            new ValidationError(
-              "Investment term must be a positive number of months.",
-            ),
-          );
-        }
-      });
-    });
   });
+
   describe("roundtoCents", () => {
     it("rounds to the nearest cent", () => {
       expect(roundToCents(10000.123)).toBe(10000.12);
